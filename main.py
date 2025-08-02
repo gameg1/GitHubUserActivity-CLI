@@ -1,7 +1,6 @@
-import json,argparse
+import json,sys,urllib
 import requests
 #GitHub REST API endpoints for events :https://docs.github.com/en/rest/activity/events?apiVersion=2022-11-28
-# Will require the use of regular expressions
 
 
 #get username
@@ -11,7 +10,8 @@ import requests
 website = "https://api.github.com/users/"
 
 def main():
-    github_info = get_user_info("gameg1")
+    username = sys.argv[1]
+    github_info = get_user_info(username)
     if github_info:
         for task in github_info:
             #print(task["repo"]["name"])
@@ -20,33 +20,21 @@ def main():
                 case "CommitCommentEvent":
                     print(f"Created a comment at {task["repo"]["name"]}")
                 case "CreateEvent":
-                    print(f"")
+                    print(f"{username} created {task["repo"]["name"]}")
                 case "DeleteEvent":
-                    print(f"")
-                case "ForkEvent":
-                    print(f"")
-                case "GollumEvent":
-                    print(f"")
+                    print(f"deleted events from {task["repo"]["name"]}")
                 case "IssuesEvent":
-                    print(f"")
-                case "MemberEvent":
-                    print(f"")
-                case "PublicEvent":
-                    print(f"")
+                    print(f"created issue {task["payload"]["issue"]["number"]}")
                 case "PullRequestEvent":
-                    print(f"")
+                    print(f"reviewed pull request {task["payload"]["pull_request"]["number"]}")
                 case "PullRequestReviewCommentEvent":
-                    print(f"")
+                    print(f"commented on pull request {task["payload"]["pull_request"]["number"]}")
                 case "PullRequestReviewTreadEvent":
-                    print(f"")
+                    print(f"created pull request {task["payload"]["pull_request"]["number"]}")
                 case "PushEvent":
                     print(f"Pushed {len(task["payload"]["commits"])} commits to {task["repo"]["name"]}")
-                case "ReleaseEvent":
-                    pass
-                case "SponsorshipEvent":
-                    pass
                 case "WatchEvent":
-                    pass
+                    print(f" started to watch {task["repo"]["name"]}")
                 case _ :
                     print(f"Unknown event: {task["type"]}")
 
@@ -67,4 +55,7 @@ def get_user_info(username:str):
         print(f"failed to retreve data: {responce.status_code}")
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1:
+        main()
+    else:
+        print("please provide a GitHub username as a comand line argument.")
