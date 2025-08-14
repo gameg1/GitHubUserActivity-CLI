@@ -1,4 +1,4 @@
-import json,sys,urllib
+import json,sys
 import requests
 #GitHub REST API endpoints for events :https://docs.github.com/en/rest/activity/events?apiVersion=2022-11-28
 
@@ -15,7 +15,6 @@ def main():
     if github_info:
         for task in github_info:
             #print(task["repo"]["name"])
-            #TODO: Fill this out
             match task["type"]:
                 case "CommitCommentEvent":
                     print(f"Created a comment at {task["repo"]["name"]}")
@@ -41,14 +40,12 @@ def main():
 #check if user is valid
 
 # if user is valid, Parse the JSON file and Display the information to the terminal
-# TODO: Replace requests with build in libary to do the same job
 def get_user_info(username:str):
     url = f"{website}{username}/events"
     responce = requests.get(url) # Returns a responce object
     #responce object contains a status code
     if responce.status_code == 200: # 200 means OK
         # responce is a json format
-        # TODO: make sure the username is correct
         github_data = responce.json() # Turns responce into a python dictonary
         return github_data
     else:
